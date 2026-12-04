@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Runtime.InteropServices.JavaScript;
 using System.Security.Cryptography.X509Certificates;
+using System.Xml.Schema;
 
 public partial class Controler : CharacterBody3D
 {
@@ -26,6 +27,8 @@ public partial class Controler : CharacterBody3D
     public CsgBox3D backWheel;
     [Export]
     public Node3D frontRim;
+    [Export]
+    RayCast3D RaycastFloor;
     [ExportGroup("Debug Labels")]
     [Export]
     private Label3D debugVelocity;
@@ -316,6 +319,7 @@ public partial class Controler : CharacterBody3D
 		}
 
         // Rotate Wheels Animation -----------------------------------------------------------------
+        // Note: Fix this for reverse.
         if (Input.IsActionJustPressed(input_forward))
         {
             wheelXDirection = -1;
@@ -401,19 +405,39 @@ public partial class Controler : CharacterBody3D
         frontRim.RotateY(frontYRotation);
         //------------------------------------------------------------------------------------------
 
-        //velocity += gravity * (float)delta;
+        // Wall Riding
+
+        velocity += GetGravity() * (float)delta;
         
         Velocity = velocity;
+        
         MoveAndSlide();
 
-        //for (int i in)
-		ProcessLook();
+        /*for (int i = 1; i < GetSlideCollisionCount(); i++)
+        {
+
+            var c = GetSlideCollision(i);
+            GlobalTransform = alignWithY(GlobalTransform, c.GetNormal());
+
+        }*/
+
+        var n = RaycastFloor.GetCollisionNormal();
+        if (n != Vector3.Zero)
+        {
+            GlobalTransform = alignWithY(GlobalTransform, n);
+        }
+
+        /*if (!IsOnFloor() && n != Vector3.Zero)
+        {
+            GlobalTransform = alignWithY(GlobalTransform, Vector3.Zero);
+        }*/
+        ProcessLook();
 
         debugAccel.Text = Convert.ToString(0 - Mathf.RadToDeg(turnSpeed));
         debugDecel.Text = Convert.ToString(Mathf.RadToDeg(frontRim.Rotation.Y));
 
         debugSpeed.Text = Convert.ToString(this.curSpeed);
-        debugVelocity.Text = "( " + Convert.ToString(Velocity.X) + ", " + Convert.ToString(Velocity.Y) + ", " + Convert.ToString(Velocity.Z) + " )";
+        debugVelocity.Text = "( " + Convert.ToString(n.X) + ", " + Convert.ToString(n.Y) + ", " + Convert.ToString(n.Z) + " )";
         debugTurn.Text = Convert.ToString(turnUp);
         debugIsReversable.Text = Convert.ToString(isAbleToReverse);
         debugIsBreaking.Text = Convert.ToString(isBreaking);
@@ -490,5 +514,15 @@ public partial class Controler : CharacterBody3D
                 //Input.MouseMode = Input.MouseModeEnum.Captured;
             }
         }
+
+    public Transform3D alignWithY(Transform3D xform, Vector3 new_y)
+    {
+
+        xform.Basis.Y = new_y;
+        xform.Basis.X = -xform.Basis.Z.Cross(new_y);
+        xform.Basis = xform.Basis.Orthonormalized();
+        return xform;
+
+    }
     
 }
