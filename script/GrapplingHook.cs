@@ -6,18 +6,17 @@ public partial class GrapplingHook : Node3D
 {
     [Export] public Node3D rope;
     [Export] public MeshInstance3D ropeMesh;
-
     private bool _isGrappled;
     private PhysicsBody3D _grappleTarget;
     private Vector3 _grapplePointLocalPosition;
 
-    [Export] public CharacterBody3D player;
+    [Export] public RigidBody3D player;
     [Export] public float acceleration = 5f;
 
     public override void _Ready()
     {
         base._Ready();
-        rope.Visible = false;
+        rope.Visible = true;
 
         
     }
@@ -25,30 +24,36 @@ public partial class GrapplingHook : Node3D
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
-
         ProcessInput();
         ProcessGrapple();
     }
 
     private void ProcessInput()
     {
+        //Grappling hook goes opposite direction after releasing from grapple
+        var from = this.GlobalPosition;
+        var forward = -this.GlobalBasis.Z;
+        var to = this.GlobalPosition + forward * 500;
+        var raycastResult = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
+        GD.Print(raycastResult);
+
         if (Input.IsActionJustPressed("Grapple"))
         {
-            
+
             if (_isGrappled)
             {
                 _isGrappled = false;
-                rope.Visible = false;
+                //rope.Visible = false;
                 _grapplePointLocalPosition = Vector3.Zero;
                 _grappleTarget = null;
                 this.GlobalRotationDegrees = Vector3.Zero;
             }
             else
             {
-                var from = this.GlobalPosition;
-                var forward = -this.GlobalBasis.Z;
-                var to = this.GlobalPosition + forward * 500;
-                var raycastResult = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
+                //var from = this.GlobalPosition;
+                //var forward = -this.GlobalBasis.Z;
+                //var to = this.GlobalPosition + forward * 500;
+                //var raycastResult = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to));
                 if (raycastResult.Keys.Any())
                 {
                     var nodeHit = (Node3D)raycastResult["collider"];
@@ -60,6 +65,8 @@ public partial class GrapplingHook : Node3D
                         rope.Visible = true;
                     }
                 }
+
+                GD.Print(_grappleTarget);
             }
         }
     }
@@ -74,7 +81,7 @@ public partial class GrapplingHook : Node3D
             var displacement = GlobalPosition - grapplePointGlobalPosition;
             rope.Scale = new Vector3(1f, 1f, displacement.Length());
 
-            player.Velocity = -displacement.Normalized() * acceleration;
+            player.ApplyCentralForce(displacement.Normalized() * -acceleration * player.Mass);
         }
     }
 

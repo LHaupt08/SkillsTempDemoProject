@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://cxuvqk04pxgfg"]
+
+[ext_resource type="Script" uid="uid://d25t4o0s0kg5r" path="res://scene/VidPlayer.cs" id="1_nqqiu"]
+[ext_resource type="PackedScene" uid="uid://dfdwm5enyfap5" path="res://scene/grappling_hook.tscn" id="2_lp6f3"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tcdwf"]
+rough = true
+bounce = 0.1
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_0xfc2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ekcxg"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_siulp"]
+radius = 0.45
+
+[node name="Player" type="RigidBody3D" unique_id=1948573831 node_paths=PackedStringArray("GroundCast", "camera")]
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+physics_material_override = SubResource("PhysicsMaterial_tcdwf")
+script = ExtResource("1_nqqiu")
+GroundCast = NodePath("GroundCast")
+camera = NodePath("Head/Camera3D")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=334157097]
+mesh = SubResource("CapsuleMesh_0xfc2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=360202173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.009850144, 0)
+shape = SubResource("CapsuleShape3D_ekcxg")
+
+[node name="GroundCast" type="ShapeCast3D" parent="." unique_id=1588010753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18019998, 0)
+shape = SubResource("CylinderShape3D_siulp")
+target_position = Vector3(0, -0.2, 0)
+
+[node name="Head" type="Node3D" parent="." unique_id=197263290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17313689, -0.27605367)
+
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1205099439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Reticle" type="ColorRect" parent="Head/Camera3D" unique_id=716848939]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = -15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="GrapplingHook" parent="Head/Camera3D" unique_id=697423121 node_paths=PackedStringArray("player") instance=ExtResource("2_lp6f3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49612796, 0, -0.3318529)
+player = NodePath("../../..")
